@@ -97,7 +97,7 @@ describe('custom pages', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Rates' })).toBeInTheDocument()
     expect(screen.getByText('100').tagName).toBe('STRONG')
     expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(expect.arrayContaining(['Lisbon', 'Porto']))
-    expect(document.title).toBe('Shipping · Sanctus')
+    await waitFor(() => expect(document.title).toBe('Shipping · Sanctus')) // set in an effect, after the heading shows
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('Free over 100.')
   })
 

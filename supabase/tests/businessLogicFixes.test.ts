@@ -1863,10 +1863,14 @@ describe('S1.5 Task 8: catalogue activity from audit events', () => {
       `select event_type, business_id, metadata->>'name' as name, metadata->>'from' as from, metadata->>'to' as to
          from public.audit_events where metadata->>'product_id' = $1 order by created_at, id`, [pid])).rows
 
+  /** PGlite's clock counts whole milliseconds: without a pause two events can share created_at, and the random id then decides their order. */
+  const nextMs = () => new Promise((done) => setTimeout(done, 3))
+
   it('insert, publish, unpublish, slug change and delete each write one event with name and business_id', async () => {
     await db.exec(product(P_LIFE, BIZ_A, 'life', 'T8 Life sofa'))
     expect((await productEvents(P_LIFE)).map((r) => r.event_type)).toEqual(['product_created'])
     // The deferred publish check needs a gallery image by the time the publish commits.
+    await nextMs()
     await db.exec(`
       begin;
       insert into public.product_images (product_id, url, kind, is_primary) values ('${P_LIFE}', 'https://example.test/t8.jpg', 'gallery', true);
@@ -1875,8 +1879,11 @@ describe('S1.5 Task 8: catalogue activity from audit events', () => {
       commit;`)
     // An edit that changes neither the status nor the address writes nothing.
     await db.exec(`update public.products set price = 1200 where id = '${P_LIFE}'`)
+    await nextMs()
     await db.exec(`update public.products set status = 'draft' where id = '${P_LIFE}'`)
+    await nextMs()
     await db.exec(`update public.products set slug = 'life-2' where id = '${P_LIFE}'`)
+    await nextMs()
     await db.exec(`delete from public.products where id = '${P_LIFE}'`)
     const rows = await productEvents(P_LIFE)
     expect(rows.map((r) => r.event_type)).toEqual(['product_created', 'product_published', 'product_unpublished', 'product_slug_changed', 'product_deleted'])
