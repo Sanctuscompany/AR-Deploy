@@ -146,3 +146,5 @@ Run on `zggylkbgajamhriebdrg` after the migration and the `submit-application` r
 | Admin creates a claim link in the UI and an owner redeems it in a browser | A test owner account; can run on the live site with approval |
 | Subdomain routing + SSL | Client domain and DNS access |
 | Optimized heavy model on a phone (see "Heavy model optimization" under the real-device checklist) | Devices (A-2 answered 2026-10-26, ADR-0038) |
+
+- **3D tools under the live CSP (ADR-0082):** `npm run test:csp` builds the demo site, serves it with the CSP from `vercel.json`, and checks optimizing a GLB, the scale step, "Build from GLB", and that a failed code load keeps the form. Runs in CI.

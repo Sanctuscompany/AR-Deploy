@@ -291,6 +291,7 @@ export const ptProducts: Partial<Record<TranslationKey, string>> = {
   'products.model.remove': 'Remover',
   'products.model.noFile': 'Ainda sem ficheiro {format}.',
   'products.model.build': 'Criar a partir do GLB',
+  'products.model.buildLoadFailed': 'Não foi possível carregar o conversor. O seu trabalho continua aqui: guarde o rascunho, recarregue a página e tente novamente.',
   'products.model.building': 'A criar a partir do GLB…',
   'products.model.buildHint': 'Cria o ficheiro para iPhone a partir do seu GLB, com o mesmo tamanho. Ou carregue o seu abaixo.',
   'products.model.sessionOnly': 'Guardado apenas nesta sessão do navegador. O alojamento real precisa de armazenamento no servidor.',

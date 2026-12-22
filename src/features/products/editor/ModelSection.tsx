@@ -209,7 +209,15 @@ function ModelSlot({
     try {
       const res = await fetch(buildFrom.url)
       if (!res.ok) throw new Error(`GLB download failed (${res.status})`)
-      const { buildUsdzFromGlb, usdzNameFor } = await import('./usdzFromGlb')
+      const converter = await import('./usdzFromGlb').catch((e: unknown) => {
+        console.error('[usdz converter]', e)
+        return null
+      })
+      if (!converter) {
+        setChecking(false)
+        return setError(t('products.model.buildLoadFailed'))
+      }
+      const { buildUsdzFromGlb, usdzNameFor } = converter
       const usdz = await buildUsdzFromGlb(await res.arrayBuffer())
       setChecking(false)
       await onFile(new File([usdz as BlobPart], usdzNameFor(buildFrom.fileName), { type: 'model/vnd.usdz+zip' }), { built: true })

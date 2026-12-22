@@ -289,6 +289,7 @@ export const enProducts = {
   'products.model.remove': 'Remove',
   'products.model.noFile': 'No {format} file yet.',
   'products.model.build': 'Build from GLB',
+  'products.model.buildLoadFailed': 'The converter could not load. Your work is still here: save the draft, reload the page and try again.',
   'products.model.building': 'Building from GLB…',
   'products.model.buildHint': 'Makes the iPhone file from your GLB, at the same size. Or upload your own below.',
   'products.model.sessionOnly': 'Stored in this browser session only. Real hosting needs backend storage.',

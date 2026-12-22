@@ -25,3 +25,5 @@ No `default-src` in the enforced header, so `connect-src`, `img-src` and `media-
 - Enforce the whole policy now: Supabase mode and AR on a device could not be checked from here; a wrong `img-src` or `connect-src` would blank product pictures or models on the live site.
 - Keep everything report-only: leaves no protection against script injection.
 - Add a `report-uri`: needs a collector endpoint, which is a backend (ADR-0015).
+
+**Note 2026-12-22:** the model optimiser listed above as "not covered" was in fact blocked by this policy, together with the USDZ builder and the scale step. Fixed in ADR-0082; the policy is unchanged.

@@ -1,9 +1,18 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 import { productionBuildProblem } from './src/services/backendConfig.ts'
+
+/** The CSP that Vercel enforces on the app's pages, so `vite preview` behaves like the live site (ADR-0082). */
+function liveCsp(): string {
+  const { headers } = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8')) as { headers: { source: string; headers: { key: string; value: string }[] }[] }
+  const csp = headers.find((h) => h.source === '/((?!embed/).*)')?.headers.find((h) => h.key === 'Content-Security-Policy')?.value
+  if (!csp) throw new Error('vercel.json: the enforced Content-Security-Policy was not found')
+  return csp
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode, command }) => {
@@ -17,12 +26,16 @@ export default defineConfig(({ mode, command }) => {
   const allowedHosts = root ? [root, `.${root}`] : []
   return {
     server: { allowedHosts },
-    preview: { allowedHosts },
+    preview: { allowedHosts, headers: { 'Content-Security-Policy': liveCsp() } },
     // Which Vercel environment built this bundle ('production' | 'preview' | 'development'), 'local' elsewhere.
     define: { __DEPLOY_ENV__: JSON.stringify(process.env.VERCEL_ENV ?? 'local') },
     plugins: [react(), tailwindcss()],
     resolve: {
-      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+        // Unused by the app and blocked by the live CSP (ADR-0082).
+        'ndarray-pixels': fileURLToPath(new URL('./src/features/products/editor/ndarrayPixelsStub.ts', import.meta.url)),
+      },
     },
     build: {
       chunkSizeWarningLimit: 1200,
