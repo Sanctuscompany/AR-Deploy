@@ -2,6 +2,8 @@
 // URL rules mirror src/lib/urls.ts path mode: catalogue /catalog/:business, product /products/:business/:product,
 // collection /collections/:slug, footer page /pages/:slug, showcase piece /showcase/:product (ADR-0047).
 
+import notIndexed from '../../src/domain/notIndexed.json' with { type: 'json' }
+
 export const SITE_ORIGIN = 'https://sanctus.company'
 
 /** Public static routes (the same four as the original public/sitemap.xml). */
@@ -11,7 +13,10 @@ export const STATIC_PATHS = ['/', '/apply', '/privacy', '/terms']
  * Test/QA catalogues that must never appear in the public sitemap (client request 28 Nov 2026).
  * They stay in the database (no data is deleted); they are simply not public content.
  */
-export const EXCLUDED_BUSINESS_SLUGS = new Set(['qa-a-business', 'qa-b-business', 'sanctus-test', 'testing-business'])
+export const EXCLUDED_BUSINESS_SLUGS = new Set(notIndexed.businesses)
+
+/** Test pieces of the platform's own showcase (owner 2026-12-22, ADR-0084): online, but not in the sitemap and marked noindex. */
+export const EXCLUDED_SHOWCASE_SLUGS = new Set(notIndexed.showcase)
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const ISO = /^\d{4}-\d{2}-\d{2}T/
@@ -35,12 +40,14 @@ const latest = (a, b) => (a && b ? (a > b ? a : b) : a || b)
  * @param {object} data
  * @param {{ id: string, slug: string, status: string, is_house?: boolean, updated_at?: string }[]} [data.businesses]
  * @param {{ slug: string, business_id: string, status: string, updated_at?: string }[]} [data.products]
- * @param {string[]} [data.collectionSlugs]  published landing collections (/collections/:slug)
+ * @param {string[]} [data.collectionSlugs]  collections to list whatever they hold (/collections/:slug)
+ * @param {{ slug: string, hidden?: boolean, products?: { productSlug: string }[] }[]} [data.collections]  published landing
+ *   collections; listed only with at least one published showcase piece that is not a test piece
  * @param {string[]} [data.pageSlugs]        published footer pages (/pages/:slug)
  * @param {string} [data.origin]
  * @returns {string}
  */
-export function buildSitemapXml({ businesses = [], products = [], collectionSlugs = [], pageSlugs = [], origin = SITE_ORIGIN } = {}) {
+export function buildSitemapXml({ businesses = [], products = [], collectionSlugs = [], collections = [], pageSlugs = [], origin = SITE_ORIGIN } = {}) {
   /** @type {Map<string, string | undefined>} path -> lastmod; a Map makes duplicates impossible. */
   const urls = new Map()
   const add = (path, lastmod) => {
@@ -60,10 +67,13 @@ export function buildSitemapXml({ businesses = [], products = [], collectionSlug
 
   // Published products of active businesses. The house business's pieces live at /showcase/:slug, never under /catalog or /products.
   const productEntries = []
+  const pieces = new Set()
   for (const p of products) {
     if (!p || p.status !== 'published' || !SLUG.test(p.slug ?? '')) continue
     const lastmod = toLastmod(p.updated_at)
     if (house.has(p.business_id)) {
+      if (EXCLUDED_SHOWCASE_SLUGS.has(p.slug)) continue
+      pieces.add(p.slug)
       productEntries.push([`/showcase/${p.slug}`, lastmod])
       continue
     }
@@ -75,7 +85,8 @@ export function buildSitemapXml({ businesses = [], products = [], collectionSlug
 
   for (const b of [...active.values()].sort((x, y) => x.slug.localeCompare(y.slug))) add(`/catalog/${b.slug}`, lastmods.get(b.id))
   for (const [path, lastmod] of productEntries.sort((x, y) => x[0].localeCompare(y[0]))) add(path, lastmod)
-  for (const s of [...new Set(collectionSlugs)].sort()) if (SLUG.test(s)) add(`/collections/${s}`)
+  const filled = collections.filter((c) => c && !c.hidden && (c.products ?? []).some((x) => pieces.has(x?.productSlug))).map((c) => c.slug)
+  for (const s of [...new Set([...collectionSlugs, ...filled])].sort()) if (SLUG.test(s)) add(`/collections/${s}`)
   for (const s of [...new Set(pageSlugs)].sort()) if (SLUG.test(s)) add(`/pages/${s}`)
 
   const body = [...urls]

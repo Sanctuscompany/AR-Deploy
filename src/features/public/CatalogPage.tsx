@@ -12,12 +12,12 @@ import { ErrorState, InlineNotice } from '@/components/ui/States'
 import type { Product } from '@/domain/types'
 import { useI18n } from '@/i18n/LanguageProvider'
 import { cn } from '@/lib/cn'
-import { metaSnippet, useMetaDescription, useNoIndex } from '@/lib/pageMeta'
+import { metaSnippet, useMetaDescription, useNoIndex, useSeoTags } from '@/lib/pageMeta'
 import { service } from '@/services'
 import { MEDIA_URL_TTL_SECONDS } from '@/services/catalogService'
 import { useRefreshWhenStale, useServiceQuery } from '@/services/hooks'
 import { useCategories, useCategoryLabel } from '@/services/listsHooks'
-import { productLocalPath, tenantProductPath } from '@/lib/urls'
+import { catalogLocalPath, productLocalPath, tenantProductPath } from '@/lib/urls'
 import { useSiteContent } from '../marketing/SiteContentProvider'
 import { CATALOG_PHOTO_POSITION, chooseCatalogBanner } from './catalogBanner'
 import { PublicMessage } from './PublicMessage'
@@ -71,6 +71,7 @@ export default function CatalogPage({ tenantSlug }: { tenantSlug?: string }) {
   const gone = !b && (isHouse || (business.status === 'error' && business.error.code === 'NOT_FOUND'))
   useNoIndex(gone || (!!b && !showCatalog && !accountPending))
   useDocumentTitle(gone ? t('catalog.notFoundTitle') : undefined)
+  useSeoTags({ path: b && showCatalog && !tenantSlug ? catalogLocalPath(b) : undefined, title: b?.name ?? '', description: b ? metaSnippet(t('catalog.metaDescription', { name: b.name })) : '' })
 
   const setParam = (k: string, v: string) => {
     const next = new URLSearchParams(search)

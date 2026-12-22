@@ -11,7 +11,8 @@ import type { Category, Product } from '@/domain/types'
 import { useI18n } from '@/i18n/LanguageProvider'
 import { errorText } from '@/i18n/errorText'
 import { cn } from '@/lib/cn'
-import { APPLY_PATH, showcaseProductPath } from '@/lib/urls'
+import { isHiddenShowcasePiece, useMetaDescription, useNoIndex, useSeoTags } from '@/lib/pageMeta'
+import { APPLY_PATH, collectionPath, showcaseProductPath } from '@/lib/urls'
 import { usePublishedCollection } from '@/services/contentHooks'
 import { ProductCard } from '../public/ProductCard'
 import { TAP_TARGET } from '../public/tapTarget'
@@ -55,8 +56,6 @@ export default function CollectionPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collection, nothingPublished, slug, t, localized])
 
-  useDocumentTitle(view?.title)
-
   const showcase = useShowcasePieces()
   const { ofRef, pieces: all } = showcase
   const pieces: Product[] = useMemo(() => {
@@ -65,6 +64,15 @@ export default function CollectionPage() {
     if (view.refs) return view.refs.flatMap((r) => ofRef(r) ?? [])
     return all.filter((p) => p.category === view.category)
   }, [view, ofRef, all])
+
+  // Tags for search engines only; the page itself is unchanged. A collection without a real piece is kept out of search (ADR-0084).
+  const listed = pieces.some((p) => !isHiddenShowcasePiece(p.slug))
+  const seoTitle = view ? t('seo.piece.title', { name: view.title }) : ''
+  const seoDescription = view ? t('seo.collection.description', { name: view.title }) : ''
+  useDocumentTitle(seoTitle || undefined)
+  useMetaDescription(seoDescription)
+  useNoIndex(!!view && showcase.status === 'ready' && !listed)
+  useSeoTags({ path: view && listed ? collectionPath(slug) : undefined, title: seoTitle, description: seoDescription })
 
   if (loading) return <Frame><Skeletons /></Frame>
   if (error && !view) {
@@ -148,7 +156,7 @@ function Frame({ children }: { children: ReactNode }) {
 function Skeletons() {
   const { t } = useI18n()
   return (
-    <main className={cn(SECTION, 'flex-1 py-12')} aria-busy="true" aria-label={t('common.loading')}>
+    <main className={cn(SECTION, 'min-h-dvh flex-1 py-12')} aria-busy="true" aria-label={t('common.loading')}>
       <Skeleton className="h-4 w-24" />
       <Skeleton className="mt-6 h-12 w-1/2" />
     </main>

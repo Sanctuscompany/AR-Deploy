@@ -12,8 +12,8 @@ import { HOUSE_BUSINESS_SLUG } from '@/domain/siteContent'
 import { LocalizedSpan, useI18n } from '@/i18n/LanguageProvider'
 import { useCategoryLabel } from '@/services/listsHooks'
 import { cn } from '@/lib/cn'
-import { metaSnippet, useMetaDescription, useNoIndex } from '@/lib/pageMeta'
-import { catalogLocalPath, needsPreview, showcaseProductPath, tenantCatalogPath } from '@/lib/urls'
+import { metaSnippet, useMetaDescription, useNoIndex, useSeoTags } from '@/lib/pageMeta'
+import { catalogLocalPath, needsPreview, productLocalPath, showcaseProductPath, tenantCatalogPath } from '@/lib/urls'
 import { service } from '@/services'
 import { useRefreshWhenStale, useServiceQuery } from '@/services/hooks'
 import { ArSection } from './ArSection'
@@ -139,7 +139,11 @@ function ProductView({ business, product, catalogHref, isPreview }: { business: 
   useEffect(() => {
     document.title = `${name} · ${business.name}`
   }, [name, business.name])
-  useMetaDescription(metaSnippet(localized(product.shortDescription) || localized(product.description)))
+  const seoDescription = metaSnippet(localized(product.shortDescription) || localized(product.description))
+  useMetaDescription(seoDescription)
+  // Path mode only (a business subdomain has no slug in the route); a draft preview has no address to list (ADR-0084).
+  const { businessSlug } = useParams()
+  useSeoTags({ path: businessSlug && !isPreview ? productLocalPath(business, product) : undefined, title: `${name} · ${business.name}`, description: seoDescription })
 
   const hasContact = !!(business.contact.email || business.contact.phone || business.contact.website || business.contact.address)
   // Status labels, not controls: no border, so they never read as buttons that do nothing.

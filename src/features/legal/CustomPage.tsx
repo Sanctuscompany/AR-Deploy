@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { LocalizedSpan, useI18n } from '@/i18n/LanguageProvider'
 import { errorText } from '@/i18n/errorText'
-import { useMetaDescription } from '@/lib/pageMeta'
+import { useMetaDescription, useSeoTags } from '@/lib/pageMeta'
+import { customPagePath } from '@/lib/urls'
 import { usePublishedPage } from '@/services/contentHooks'
 import PublicNotFoundPage from '../marketing/PublicNotFoundPage'
 import { MarkdownBody, firstParagraph } from './MarkdownBody'
@@ -25,6 +26,7 @@ export default function CustomPage({ tenant, slug: slugProp }: { tenant?: boolea
   const body = localizedMeta(custom?.body)
   useDocumentTitle(custom ? localizedMeta(custom.title).text : undefined)
   useMetaDescription(custom ? firstParagraph(body.text) : '')
+  useSeoTags({ path: custom && !tenant ? customPagePath(slug) : undefined, title: custom ? localizedMeta(custom.title).text : '', description: custom ? firstParagraph(body.text) : '' })
 
   // A built-in slug (terms, privacy) has no custom page behind it.
   if (notFound || (!loading && !error && !custom)) return <PublicNotFoundPage tenant={tenant} />
@@ -32,7 +34,7 @@ export default function CustomPage({ tenant, slug: slugProp }: { tenant?: boolea
     <PageFrame tenant={tenant}>
       <main className="mx-auto w-full max-w-[760px] flex-1 px-5 py-12 sm:px-10 lg:py-20">
         {loading && (
-          <div aria-busy="true" aria-label={t('common.loading')}>
+          <div className="min-h-dvh" aria-busy="true" aria-label={t('common.loading')}>
             <Skeleton className="h-10 w-2/3" />
             <Skeleton className="mt-6 h-4 w-full" />
             <Skeleton className="mt-3 h-4 w-5/6" />

@@ -17,6 +17,7 @@ import { LandingQr } from './LandingQr'
 import { LandingShowcase, ShowcaseCta, useShowcaseCardView } from './LandingShowcase'
 import { OwnSectionView } from './LandingOwnSections'
 import { SECTION, SECTION_Y } from './landingFrame'
+import { useMetaDescription, useSeoTags } from '@/lib/pageMeta'
 import { SiteFooter, SiteHeader, useSectionScroll } from './SiteChrome'
 import { useSiteContent } from './SiteContentProvider'
 import { useShowcasePieces } from './useShowcasePieces'
@@ -33,6 +34,8 @@ const FEATURES = [
 export default function LandingPage() {
   const { t } = useI18n()
   useDocumentTitle(t('landing.title'))
+  useMetaDescription(t('seo.home.description'))
+  useSeoTags({ path: '/', title: t('landing.title'), description: t('seo.home.description') })
   const [params] = useSearchParams()
   const example = useExampleHref()
   useSectionScroll(example.settled)

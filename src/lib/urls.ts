@@ -23,6 +23,12 @@ export const PUBLIC_URLS_ARE_TEMPORARY = PUBLIC_URL_MODE === 'path' && __DEPLOY_
 
 export const ROOT_DOMAIN: string = ROOT || 'example.com'
 
+/** The one address search engines should list, whichever domain served the page (ADR-0084). Same as scripts/sitemap. */
+export const SITE_ORIGIN = 'https://sanctus.company'
+
+/** The indexable address of a public path in a language: Portuguese is the plain address, English adds ?lang=en (ADR-0079). */
+export const canonicalUrl = (path: string, lang: Lang = 'pt'): string => `${SITE_ORIGIN}${path}${lang === 'en' ? '?lang=en' : ''}`
+
 /** The Sanctus home page. On a business subdomain "/" is that catalogue, so the platform home is the root domain. */
 export function platformHomeUrl(): string {
   return PUBLIC_URL_MODE === 'subdomain' ? `https://${ROOT_DOMAIN}/` : '/'

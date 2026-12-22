@@ -6,6 +6,8 @@ import { InlineNotice } from '@/components/ui/States'
 import { useI18n } from '@/i18n/LanguageProvider'
 import { usePublishedApplyForm } from '@/services/contentHooks'
 import { AuthLayout } from '../auth/AuthLayout'
+import { useMetaDescription, useSeoTags } from '@/lib/pageMeta'
+import { APPLY_PATH } from '@/lib/urls'
 import { LegalLinks } from '../legal/LegalLinks'
 import { ApplyForm } from './ApplyForm'
 import { makeApplyTexts } from './applyText'
@@ -13,7 +15,7 @@ import { makeApplyTexts } from './applyText'
 /** The shape of the form while its configuration loads (no flash of the old form). */
 function FormSkeleton({ label }: { label: string }) {
   return (
-    <div role="status" aria-label={label} className="space-y-6">
+    <div role="status" aria-label={label} className="min-h-dvh space-y-6">
       <Skeleton className="h-4 w-28" />
       <Skeleton className="h-10 w-3/4" />
       <Skeleton className="h-4 w-full" />
@@ -44,6 +46,8 @@ export default function ApplyPage() {
   if (!loading && !loaded) setLoaded(true)
   const tx = useMemo(() => makeApplyTexts(config, lang), [config, lang])
   useDocumentTitle(tx.text('apply.title'))
+  useMetaDescription(t('seo.apply.description'))
+  useSeoTags({ path: APPLY_PATH, title: tx.text('apply.title'), description: t('seo.apply.description') })
 
   return (
     <AuthLayout page="apply" wide footer={<LegalLinks social linkClassName="transition-colors hover:text-ink" />}>

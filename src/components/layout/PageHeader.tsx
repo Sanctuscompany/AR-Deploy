@@ -247,6 +247,7 @@ export const panelLinkClass = '-my-2 inline-flex items-center gap-1 py-2.5 text-
 
 export function useDocumentTitle(title?: string) {
   useEffect(() => {
-    if (title) document.title = `${title} · Sanctus`
+    // A title that already names Sanctus does not get it twice (ADR-0084).
+    if (title) document.title = /\bSanctus\b/.test(title) ? title : `${title} · Sanctus`
   }, [title])
 }

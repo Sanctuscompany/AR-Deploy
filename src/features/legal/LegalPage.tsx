@@ -3,7 +3,8 @@ import { useDocumentTitle } from '@/components/layout/PageHeader'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useI18n } from '@/i18n/LanguageProvider'
 import { cn } from '@/lib/cn'
-import { useMetaDescription } from '@/lib/pageMeta'
+import { useMetaDescription, useSeoTags } from '@/lib/pageMeta'
+import { PRIVACY_PATH, TERMS_PATH } from '@/lib/urls'
 import { usePublishedPage } from '@/services/contentHooks'
 import { LEGAL_CONTENT } from './content.generated'
 import { type Block, type Inline, inlineText, parseMarkdown } from './markdown'
@@ -25,6 +26,7 @@ export default function LegalPage({ doc, tenant }: { doc: LegalDoc; tenant?: boo
   const { t, lang } = useI18n()
   useDocumentTitle(t(`legal.${doc}.title`))
   useMetaDescription(t(`legal.${doc}.description`))
+  useSeoTags({ path: tenant ? undefined : doc === 'privacy' ? PRIVACY_PATH : TERMS_PATH, title: t(`legal.${doc}.title`), description: t(`legal.${doc}.description`) })
   const { page, loading, error, reload } = usePublishedPage(doc)
   const override = page?.kind === 'builtin' ? page.body[lang] : undefined
   const markdown = override?.trim() ? override : LEGAL_CONTENT[doc][lang]
@@ -32,7 +34,7 @@ export default function LegalPage({ doc, tenant }: { doc: LegalDoc; tenant?: boo
   return (
     <PageFrame tenant={tenant}>
       {loading ? (
-        <main className="mx-auto w-full max-w-[1320px] flex-1 px-5 py-12 sm:px-10 lg:py-20" aria-busy="true" aria-label={t('common.loading')}>
+        <main className="mx-auto min-h-dvh w-full max-w-[1320px] flex-1 px-5 py-12 sm:px-10 lg:py-20" aria-busy="true" aria-label={t('common.loading')}>
           <Skeleton className="h-10 w-2/3 max-w-[760px]" />
           <Skeleton className="mt-6 h-4 w-full max-w-[760px]" />
           <Skeleton className="mt-3 h-4 w-5/6 max-w-[760px]" />

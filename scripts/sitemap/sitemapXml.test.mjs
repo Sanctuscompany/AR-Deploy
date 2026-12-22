@@ -21,6 +21,21 @@ describe('buildSitemapXml', () => {
     expect(l.filter((u) => /chair|lamp|orphan|paused|draft-biz/.test(u))).toEqual([])
   })
 
+  it('leaves out test showcase pieces, and collections that are hidden, empty or hold only test pieces', () => {
+    const l = locs(buildSitemapXml({
+      businesses: [biz('h', 'sanctus-showcase', { is_house: true })],
+      products: [prod('h', 'wooden-chair'), prod('h', 'sofa-lisboa'), prod('h', 'draft-lamp', { status: 'draft' })],
+      collections: [
+        { slug: 'sofas', products: [{ productSlug: 'wooden-chair' }, { productSlug: 'sofa-lisboa' }] },
+        { slug: 'tests', products: [{ productSlug: 'wooden-chair' }] },
+        { slug: 'lamps', products: [{ productSlug: 'draft-lamp' }] },
+        { slug: 'secret', hidden: true, products: [{ productSlug: 'sofa-lisboa' }] },
+        { slug: 'empty', products: [] },
+      ],
+    }))
+    expect(l.filter((u) => /showcase|collections/.test(u))).toEqual(['https://sanctus.company/showcase/sofa-lisboa', 'https://sanctus.company/collections/sofas'])
+  })
+
   it('excludes the test/QA catalogues and their products', () => {
     const xml = buildSitemapXml({
       businesses: [biz('t1', 'qa-a-business'), biz('t2', 'qa-b-business'), biz('t3', 'sanctus-test'), biz('t4', 'testing-business'), biz('1', 'casa')],

@@ -151,6 +151,12 @@ export const ptCore: Partial<Record<TranslationKey, string>> = {
   'site.credits': 'Modelos 3D dos catálogos de exemplo: Khronos glTF Sample Assets (CC BY 4.0). Fotos: Pavel Morillo e Elshad Aliyev no Pexels.',
   'site.sampleData': 'As empresas, produtos e números desta demonstração são dados de exemplo.',
 
+  // Read by search engines and link previews only, never shown on a page (ADR-0084).
+  'seo.home.description': "Catálogo online para marcas e lojas de mobiliário: cada peça em 3D e em Realidade Aumentada na sala do cliente, por código QR e sem instalar aplicações.",
+  'seo.apply.description': "Candidate a sua marca ou loja de mobiliário a um catálogo com 3D, Realidade Aumentada e código QR. A candidatura é gratuita e respondemos por email.",
+  'seo.collection.description': "{name} em 3D: rode cada peça no navegador e coloque-a na sua sala com o telemóvel, em Realidade Aumentada e sem instalar aplicações.",
+  'seo.piece.description': "{name}: veja a peça em 3D no navegador e coloque-a na sua sala com o telemóvel, em Realidade Aumentada e no tamanho real.",
+  'seo.piece.title': '{name} em 3D e Realidade Aumentada',
   'landing.title': 'Sanctus: catálogos 3D e RA para marcas de mobiliário',
   'landing.hero.eyebrow': 'Para marcas e lojas de mobiliário',
   'landing.hero.title1': 'Catálogos 3D e RA',

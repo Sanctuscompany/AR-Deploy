@@ -11,6 +11,7 @@ import type { Business, Product } from '@/domain/types'
 import { LocalizedSpan, useI18n } from '@/i18n/LanguageProvider'
 import { useCategoryLabel } from '@/services/listsHooks'
 import { cn } from '@/lib/cn'
+import { isHiddenShowcasePiece, metaSnippet, useMetaDescription, useNoIndex, useSeoTags } from '@/lib/pageMeta'
 import { APPLY_PATH, showcaseProductPath } from '@/lib/urls'
 import { service } from '@/services'
 import { useRefreshWhenStale, useServiceQuery } from '@/services/hooks'
@@ -72,7 +73,7 @@ function Frame({ children }: { children: React.ReactNode }) {
 function PageSkeleton() {
   const { t } = useI18n()
   return (
-    <main className={cn(SECTION, 'flex-1 py-10')} aria-busy="true" aria-label={t('common.loading')}>
+    <main className={cn(SECTION, 'min-h-dvh flex-1 py-10')} aria-busy="true" aria-label={t('common.loading')}>
       <Skeleton className="h-4 w-32" />
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-14">
         <Skeleton className="aspect-[4/5] w-full" />
@@ -94,7 +95,15 @@ function ShowcaseView({ business, product }: { business: Business; product: Prod
   // No analytics: the showcase belongs to the platform, not to a business.
   const stage = useProductStage(product, { record: false })
   const { name, hasCta } = stage
-  useDocumentTitle(name)
+  // Tags for search engines only (ADR-0084): the piece's own text when it says enough, else one sentence with its name.
+  const own = metaSnippet(localized(product.shortDescription) || localized(product.description))
+  const seoTitle = t('seo.piece.title', { name })
+  const seoDescription = own.length >= 50 ? own : t('seo.piece.description', { name })
+  const hidden = isHiddenShowcasePiece(product.slug)
+  useDocumentTitle(seoTitle)
+  useMetaDescription(seoDescription)
+  useNoIndex(hidden)
+  useSeoTags({ path: hidden ? undefined : showcaseProductPath(product.slug), title: seoTitle, description: seoDescription })
   // The row of actions, watched so the phone's sticky bar shows only while the row is still below the screen.
   const [actionRow, setActionRow] = useState<HTMLElement | null>(null)
 

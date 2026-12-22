@@ -30,7 +30,7 @@ async function collect(base, key) {
   ])
   const content = chrome?.content ?? {}
   const slugs = (list) => (Array.isArray(list) ? list.flatMap((x) => (typeof x?.slug === 'string' ? [x.slug] : [])) : [])
-  return { businesses, products, collectionSlugs: slugs(content.landingCollections), pageSlugs: slugs(content.footerPages) }
+  return { businesses, products, collections: Array.isArray(content.landingCollections) ? content.landingCollections : [], pageSlugs: slugs(content.footerPages) }
 }
 
 async function main() {

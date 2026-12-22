@@ -128,3 +128,58 @@ describe('metaSnippet', () => {
     expect(metaSnippet(undefined)).toBe('')
   })
 })
+
+describe('search tags (ADR-0084)', () => {
+  const link = (q: string) => document.querySelector(`link${q}`)?.getAttribute('href') ?? null
+  const meta = (q: string) => document.querySelector(`meta[property="${q}"]`)?.getAttribute('content') ?? null
+
+  it('the home page names its one address, both languages and its own description', async () => {
+    openApp('/')
+    await waitFor(() => expect(link('[rel="canonical"]')).toBe('https://sanctus.company/?lang=en')) // the test suite runs in English
+    expect(link('[hreflang="pt-PT"]')).toBe('https://sanctus.company/')
+    expect(link('[hreflang="en"]')).toBe('https://sanctus.company/?lang=en')
+    expect(link('[hreflang="x-default"]')).toBe('https://sanctus.company/')
+    expect(document.title).toBe('Sanctus: 3D and AR catalogues for furniture brands')
+    expect(description()).toMatch(/^Online catalogue for furniture brands/)
+    expect(meta('og:url')).toBe('https://sanctus.company/?lang=en')
+    expect(robots()).toBeNull()
+    cleanup()
+    expect(link('[rel="canonical"]')).toBeNull()
+    expect(document.querySelectorAll('link[hreflang]')).toHaveLength(0)
+  })
+
+  it('the English and Portuguese versions each name their own address', async () => {
+    openApp('/apply?lang=en')
+    await waitFor(() => expect(link('[rel="canonical"]')).toBe('https://sanctus.company/apply?lang=en'))
+    cleanup()
+    openApp('/apply?lang=pt')
+    await waitFor(() => expect(link('[rel="canonical"]')).toBe('https://sanctus.company/apply'))
+    expect(description()).toMatch(/^Candidate a sua marca/)
+  })
+
+  it('a page that is not found has no canonical address', async () => {
+    openApp('/no-such-page')
+    await waitFor(() => expect(robots()).toBe('noindex'))
+    expect(link('[rel="canonical"]')).toBeNull()
+  })
+
+  it('a showcase test piece keeps its page but is kept out of search', async () => {
+    const res = await service.getShowcase()
+    if (!res.ok || !res.data.products[0]) throw new Error('the demo showcase has a piece')
+    const real = res.data.products[0]
+    openApp(`/showcase/${real.slug}`)
+    await waitFor(() => expect(link('[rel="canonical"]')).toBe(`https://sanctus.company/showcase/${real.slug}?lang=en`))
+    expect(document.title).toMatch(/ in 3D and Augmented Reality · Sanctus$/)
+    expect(robots()).toBeNull()
+    cleanup()
+    const get = service.getPublicProduct.bind(service)
+    vi.spyOn(service, 'getPublicProduct').mockImplementation(async (b) => {
+      const one = await get(b, real.slug)
+      return one.ok ? { ...one, data: { ...one.data, product: { ...one.data.product, slug: 'wooden-chair' } } } : one
+    })
+    openApp('/showcase/wooden-chair')
+    await waitFor(() => expect(robots()).toBe('noindex'))
+    expect(link('[rel="canonical"]')).toBeNull()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+})

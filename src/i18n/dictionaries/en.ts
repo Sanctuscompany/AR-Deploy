@@ -153,6 +153,12 @@ export const enCore = {
   'site.credits': '3D models in the sample catalogues: Khronos glTF Sample Assets (CC BY 4.0). Photos: Pavel Morillo and Elshad Aliyev on Pexels.',
   'site.sampleData': 'Businesses, products and figures in this demo are sample data.',
 
+  // Read by search engines and link previews only, never shown on a page (ADR-0084).
+  'seo.home.description': "Online catalogue for furniture brands and shops: every piece in 3D and in Augmented Reality in the customer's own room, from a QR code, with no app to install.",
+  'seo.apply.description': "Apply to give your furniture brand or shop a catalogue with 3D, Augmented Reality and a QR code. Applying is free and we reply by email.",
+  'seo.collection.description': "{name} in 3D: turn each piece in your browser and place it in your own room with your phone, in Augmented Reality and with no app to install.",
+  'seo.piece.description': "{name}: see the piece in 3D in your browser and place it in your own room with your phone, in Augmented Reality and at its real size.",
+  'seo.piece.title': '{name} in 3D and Augmented Reality',
   'landing.title': 'Sanctus: 3D and AR catalogues for furniture brands',
   'landing.hero.eyebrow': 'For furniture brands and showrooms',
   'landing.hero.title1': '3D and AR catalogues',

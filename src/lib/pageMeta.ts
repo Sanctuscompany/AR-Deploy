@@ -1,4 +1,7 @@
 import { useEffect } from 'react'
+import notIndexed from '@/domain/notIndexed.json'
+import { useI18n } from '@/i18n/LanguageProvider'
+import { canonicalUrl } from './urls'
 
 /**
  * Client-side head tags for crawlers that run JavaScript. The app has no server of its own (ADR-0015), so link-preview
@@ -50,3 +53,40 @@ export function useNoIndex(active = true) {
     return () => meta.remove()
   }, [active])
 }
+
+function setTag<K extends 'meta' | 'link'>(kind: K, find: string, set: Record<string, string>): () => void {
+  const found = document.head.querySelector<HTMLElement>(`${kind}${find}`)
+  const el = found ?? document.head.appendChild(document.createElement(kind))
+  const before = Object.keys(set).map((k) => [k, el.getAttribute(k)] as const)
+  for (const [k, v] of Object.entries(set)) el.setAttribute(k, v)
+  return () => {
+    if (!found) return el.remove()
+    for (const [k, v] of before) if (v === null) el.removeAttribute(k); else el.setAttribute(k, v)
+  }
+}
+
+/**
+ * What search engines and link previews read about an indexable platform page (ADR-0084): its one address (canonical), its
+ * Portuguese and English versions (hreflang), and the title and description of a shared link. `path` undefined = a page
+ * that has no address of its own to list (not found, hidden from search, a business subdomain): nothing is added.
+ */
+export function useSeoTags({ path, title, description }: { path: string | undefined; title: string; description: string }) {
+  const { lang } = useI18n()
+  useEffect(() => {
+    if (!path) return
+    const url = canonicalUrl(path, lang)
+    const undo = [
+      setTag('link', '[rel="canonical"]', { rel: 'canonical', href: url }),
+      setTag('link', '[hreflang="pt-PT"]', { rel: 'alternate', hreflang: 'pt-PT', href: canonicalUrl(path) }),
+      setTag('link', '[hreflang="en"]', { rel: 'alternate', hreflang: 'en', href: canonicalUrl(path, 'en') }),
+      setTag('link', '[hreflang="x-default"]', { rel: 'alternate', hreflang: 'x-default', href: canonicalUrl(path) }),
+      setTag('meta', '[property="og:url"]', { property: 'og:url', content: url }),
+      ...(title ? [setTag('meta', '[property="og:title"]', { property: 'og:title', content: title })] : []),
+      ...(description ? [setTag('meta', '[property="og:description"]', { property: 'og:description', content: description })] : []),
+    ]
+    return () => undo.reverse().forEach((f) => f())
+  }, [path, title, description, lang])
+}
+
+/** Test pieces of the platform's own showcase: they stay online but are kept out of search and the sitemap (ADR-0084). */
+export const isHiddenShowcasePiece = (slug: string): boolean => notIndexed.showcase.includes(slug)
