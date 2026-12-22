@@ -297,13 +297,16 @@ function ModelSlot({
           )}
         >
           {checking ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Upload className="size-4" aria-hidden />}
-          {checking === 'optimizing'
-            ? t('products.model.optimizing')
-            : checking === 'uploading'
-              ? t('products.model.uploading', { size: formatFileSize(uploadSize) })
-              : checking
-                ? t('products.model.checking')
-                : t(asset ? 'products.model.replaceFile' : 'products.model.uploadFile', { format })}
+          {/* In its own element: the icon before it changes, and browser translation replaces bare text (ADR-0083). */}
+          <span>
+            {checking === 'optimizing'
+              ? t('products.model.optimizing')
+              : checking === 'uploading'
+                ? t('products.model.uploading', { size: formatFileSize(uploadSize) })
+                : checking
+                  ? t('products.model.checking')
+                  : t(asset ? 'products.model.replaceFile' : 'products.model.uploadFile', { format })}
+          </span>
           <input
             id={id}
             type="file"

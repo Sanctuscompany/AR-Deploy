@@ -109,7 +109,7 @@ describe('Button', () => {
       </InShell>,
     )
     for (const name of ['Save', 'Small', 'Link']) {
-      const cls = screen.getByText(name).className
+      const cls = screen.getByText(name).closest('button, a')!.className
       expect(cls).not.toMatch(/(^|\s)uppercase(\s|$)/)
       expect(cls).not.toMatch(/tracking-(?!normal)/)
       expect(cls).toContain('font-medium')
@@ -124,13 +124,13 @@ describe('Button', () => {
         <Button size="lg">Lg</Button>
       </InShell>,
     )
-    const md = screen.getByText('Md').className
+    const md = screen.getByRole('button', { name: 'Md' }).className
     expect(md).toContain('h-10')
     expect(md).toContain('max-sm:h-11')
-    const sm = screen.getByText('Sm').className
+    const sm = screen.getByRole('button', { name: 'Sm' }).className
     expect(sm).toContain('h-9')
     expect(sm).toContain('max-sm:h-11')
-    const lg = screen.getByText('Lg').className
+    const lg = screen.getByRole('button', { name: 'Lg' }).className
     expect(lg).toContain('h-10')
     expect(lg).not.toContain('h-12')
     expect(lg).not.toContain('text-label')
@@ -138,7 +138,7 @@ describe('Button', () => {
 
   it('keeps the editorial lg size outside the dashboard', () => {
     render(<Button size="lg">Send</Button>)
-    expect(screen.getByText('Send').className).toContain('uppercase')
+    expect(screen.getByRole('button', { name: 'Send' }).className).toContain('uppercase')
   })
 })
 

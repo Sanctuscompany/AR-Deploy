@@ -90,7 +90,7 @@ export function ScaleBadge({ verified, separateUsdz }: { verified: boolean; sepa
   return (
     <p className={cn('flex items-center gap-1.5 text-[13px] font-medium', verified ? 'text-success' : 'text-ink-muted')}>
       {verified ? <CheckCircle2 className="size-4 shrink-0" aria-hidden /> : <HelpCircle className="size-4 shrink-0" aria-hidden />}
-      {t(scaleNoteKeys(verified, separateUsdz).title)}
+      <span>{t(scaleNoteKeys(verified, separateUsdz).title)}</span>
     </p>
   )
 }

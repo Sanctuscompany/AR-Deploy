@@ -1,5 +1,5 @@
 import { Loader2 } from 'lucide-react'
-import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from 'react'
+import { type ButtonHTMLAttributes, Children, type ComponentProps, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useInDashboard } from '@/components/layout/dashboardContext'
 import { cn } from '@/lib/cn'
@@ -44,6 +44,15 @@ export function buttonClasses(variant: ButtonVariant = 'secondary', size: Button
   return cn(base, variants[variant], inDashboard ? dashboardSizes[size] : sizes[size], className)
 }
 
+/**
+ * A text label in its own element. Browser translation replaces bare text nodes, and React then cannot put a spinner or
+ * another icon in front of one ("insertBefore" NotFoundError, ADR-0083); inside a span the label also keeps updating.
+ */
+function label(children: ReactNode): ReactNode {
+  const parts = Children.toArray(children)
+  return parts.length > 0 && parts.every((c) => typeof c === 'string' || typeof c === 'number') ? <span>{parts.join('')}</span> : children
+}
+
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   size?: ButtonSize
@@ -56,7 +65,7 @@ export function Button({ variant = 'secondary', size = 'md', loading, icon, clas
   return (
     <button type={type} className={buttonClasses(variant, size, className, inDashboard)} disabled={disabled || loading} aria-busy={loading || undefined} {...rest}>
       {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : icon}
-      {children}
+      {label(children)}
     </button>
   )
 }
@@ -72,7 +81,7 @@ export function ButtonLink({ variant = 'secondary', size = 'md', icon, className
   return (
     <Link className={buttonClasses(variant, size, className, inDashboard)} {...rest}>
       {icon}
-      {children}
+      {label(children)}
     </Link>
   )
 }
